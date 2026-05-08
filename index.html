@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Apply saved theme immediately to prevent flash -->
+  <script>
+    (function() {
+      const t = localStorage.getItem('dashboard-theme');
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Toast notification overlay — Requirements: 6.3, 6.4, 10.3, 10.4 -->
+  <div id="notification-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ── Greeting Widget ── Requirements: 1.x -->
+  <section id="greeting-widget" class="widget--greeting" aria-label="Greeting and clock">
+    <!-- Center: clock, date, message -->
+    <div class="greeting__info">
+      <div class="greeting__time" id="greeting-time" aria-live="off" aria-label="Current time">--:--:--</div>
+      <div class="greeting__date" id="greeting-date" aria-label="Today's date">Loading…</div>
+      <div class="greeting__message" id="greeting-message" aria-live="polite">Welcome!</div>
+    </div>
+
+    <!-- Top-right: edit username + theme toggle -->
+    <div class="greeting__controls" id="greeting-controls">
+      <!-- Mobile: settings toggle button -->
+      <button id="settings-toggle-btn" class="settings-toggle" aria-label="Settings" aria-expanded="false" aria-haspopup="true">⚙</button>
+      <!-- Desktop: always visible | Mobile: dropdown -->
+      <div class="settings-menu" id="settings-menu" role="menu">
+        <button id="theme-toggle-btn" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light theme" role="menuitem">Dark</button>
+        <button id="greeting-edit-btn" class="greeting__edit-btn" aria-label="Edit username" role="menuitem">Edit Name</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="dashboard-grid" aria-label="Life Dashboard">
+
+    <!-- ── Focus Timer Widget ── Requirements: 2.x -->
+    <section id="focus-timer-widget" class="widget widget--timer" aria-label="Focus timer">
+      <h2 class="widget__title">Focus Timer</h2>
+      <div
+        id="timer-display"
+        class="timer__display"
+        role="timer"
+        aria-live="off"
+        aria-label="Remaining time"
+        title="Click to set duration — type digits, e.g. 500 = 5 min 00 sec"
+        tabindex="0"
+      >25:00</div>
+
+      <!-- Progress bar — hidden until timer starts -->
+      <div class="timer__progress-track" id="timer-progress-track" aria-hidden="true" hidden>
+        <div id="timer-progress-bar" class="timer__progress-bar"></div>
+      </div>
+
+      <div id="timer-complete-banner" class="timer__banner" hidden aria-live="assertive">
+        ⏰ Time's up! Great work!
+      </div>
+      <div class="timer__controls" id="timer-controls">
+        <button id="timer-start" class="btn btn--primary" aria-label="Start timer">Start</button>
+        <button id="timer-stop"  class="btn btn--secondary" aria-label="Stop timer" disabled>Stop</button>
+        <button id="timer-reset" class="btn btn--ghost" aria-label="Reset timer">Reset</button>
+      </div>
+    </section>
+
+    <!-- ── To-Do List Widget ── Requirements: 3.x, 4.x, 5.x, 6.x -->
+    <section id="todo-widget" class="widget widget--todo" aria-label="To-do list">
+      <div class="widget__header">
+        <h2 class="widget__title">To-Do List</h2>
+        <div class="todo-sort">
+          <label for="todo-sort-select" class="sr-only">Sort tasks</label>
+          <select id="todo-sort-select" class="todo-sort__select" aria-label="Sort tasks">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="az">A → Z</option>
+            <option value="za">Z → A</option>
+            <option value="completed">Completed first</option>
+            <option value="uncompleted">Uncompleted first</option>
+          </select>
+        </div>
+      </div>
+      <form id="todo-form" class="todo-form" novalidate>
+        <div class="todo-form__row">
+          <label for="todo-input" class="sr-only">New task description</label>
+          <input
+            type="text"
+            id="todo-input"
+            class="todo-form__input"
+            placeholder="Add a new task…"
+            maxlength="500"
+            autocomplete="off"
+            aria-describedby="todo-validation"
+          />
+          <button type="submit" class="btn btn--primary">Add</button>
+        </div>
+        <span id="todo-validation" class="validation-msg" role="alert" aria-live="polite"></span>
+      </form>
+      <ul id="todo-list" class="todo-list" aria-label="Task list" aria-live="polite"></ul>
+    </section>
+
+    <!-- ── Quick Links Widget ── Requirements: 7.x, 8.x -->
+    <section id="quick-links-widget" class="widget widget--links" aria-label="Quick links">
+      <h2 class="widget__title">Quick Links</h2>
+      <div id="links-panel" class="links-panel" aria-label="Saved links" aria-live="polite"></div>
+      <form id="links-form" class="links-form" novalidate>
+        <div class="links-form__row">
+          <label for="link-label-input" class="sr-only">Link label</label>
+          <input
+            type="text"
+            id="link-label-input"
+            class="links-form__input"
+            placeholder="Label (max 50 chars)"
+            maxlength="50"
+            autocomplete="off"
+            aria-describedby="link-label-validation"
+          />
+          <span id="link-label-validation" class="validation-msg" role="alert" aria-live="polite"></span>
+        </div>
+        <div class="links-form__row">
+          <label for="link-url-input" class="sr-only">Link URL</label>
+          <input
+            type="url"
+            id="link-url-input"
+            class="links-form__input"
+            placeholder="https://example.com"
+            autocomplete="off"
+            aria-describedby="link-url-validation"
+          />
+          <span id="link-url-validation" class="validation-msg" role="alert" aria-live="polite"></span>
+        </div>
+        <button type="submit" class="btn btn--primary">Add Link</button>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

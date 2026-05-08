@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome — To-Do Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Apply saved theme immediately to prevent flash -->
+  <script>
+    (function() {
+      const t = localStorage.getItem('dashboard-theme');
+      if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+</head>
+<body class="login-page">
+
+  <div class="login-card" role="main">
+    <div class="login-card__header">
+      <div class="login-card__clock" id="login-clock" aria-label="Current time">--:--:--</div>
+      <h1 class="login-card__title">Life Dashboard</h1>
+      <p class="login-card__subtitle">Enter your name to get started</p>
+    </div>
+
+    <form class="login-form" id="login-form" novalidate>
+      <div class="login-form__field">
+        <label for="username-input" class="login-form__label">Your Name</label>
+        <input
+          type="text"
+          id="username-input"
+          class="login-form__input"
+          placeholder="e.g. Reyhan"
+          maxlength="50"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          aria-describedby="username-error"
+          autofocus
+        />
+        <span id="username-error" class="login-form__error" role="alert" aria-live="polite"></span>
+      </div>
+      <button type="submit" class="btn btn--primary login-form__btn">Let's Go →</button>
+    </form>
+  </div>
+
+  <script>
+    // Redirect to dashboard if already logged in
+    const STORAGE_KEY = 'dashboard-username';
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && stored.trim().length > 0) {
+      window.location.replace('index.html');
+    }
+
+    // Live clock on login page
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const el = document.getElementById('login-clock');
+      if (el) el.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // Form submit
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = document.getElementById('username-input');
+      const errorEl = document.getElementById('username-error');
+      const name = input.value.trim();
+
+      if (name.length === 0) {
+        errorEl.textContent = 'Please enter your name to continue.';
+        input.focus();
+        return;
+      }
+      if (name.length > 50) {
+        errorEl.textContent = 'Name must be 50 characters or less.';
+        input.focus();
+        return;
+      }
+
+      errorEl.textContent = '';
+      try {
+        localStorage.setItem(STORAGE_KEY, name);
+      } catch (_e) { /* storage unavailable, proceed anyway */ }
+
+      window.location.href = 'index.html';
+    });
+
+    // Clear error on input
+    document.getElementById('username-input').addEventListener('input', function () {
+      document.getElementById('username-error').textContent = '';
+    });
+  </script>
+</body>
+</html>
